@@ -721,3 +721,19 @@ test('Al volver a la app se actualizan los datos viejos, pero no con el formular
     assert.deepEqual(p.errors, []);
   } finally { await p.close(); }
 });
+
+test('La tabla de operaciones muestra los 8 decimales de WBTC sin tener que desplazarla', { skip }, async () => {
+  const ledger = [{ id: 'a', d: '2026-11-09', type: 'buy', usd: 20, btc: 0.00042391, res: 0 },
+    { id: 'b', d: '2026-11-16', type: 'buy', usd: 100, btc: 0.02345678, res: 50 },
+    { id: 'c', d: '2026-11-23', type: 'res', usd: 100, btc: 0, res: 0 }];
+  for (const width of [390, 375]) {
+    const p = await open({ width, storage: { seenHelp: '1', unit: 'WBTC', ledger: JSON.stringify(ledger) } });
+    try {
+      const cells = await p.ev("[...document.querySelectorAll('#pfOps tbody tr')].map(r=>r.cells[3].textContent)");
+      assert.deepEqual(cells, ['–', '0,02345678', '0,00042391']);
+      assert.equal(await p.ev('document.documentElement.scrollWidth > innerWidth'), false, `desborde a ${width} px`);
+      assert.equal(await p.ev("(()=>{const o=document.getElementById('pfOps');return o.scrollWidth>o.clientWidth})()"), false, `tabla más ancha que su hueco a ${width} px`);
+      assert.deepEqual(p.errors, []);
+    } finally { await p.close(); }
+  }
+});

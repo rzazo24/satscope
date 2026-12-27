@@ -132,10 +132,11 @@ dialog.help::backdrop{background:rgba(0,0,0,.45)}
 .stat .v{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
 .ops{max-height:320px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:6px}
 .ops .tbl{font-size:.8rem}
-.ops .tbl th,.ops .tbl td{padding:6px 5px}
+.ops .tbl th,.ops .tbl td{padding:6px 4px}
 .ops .tbl td:first-child{font-family:var(--mono);color:var(--fg)}
 .ops .tbl td,.ops .tbl th{white-space:nowrap}
-.ops .tbl th:nth-child(2),.ops .tbl td:nth-child(2){text-align:left;font-family:var(--sans)}
+.ops .tbl th:nth-child(2),.ops .tbl td:nth-child(2){text-align:left;font-family:var(--sans);white-space:normal}
+.ops .tbl th:last-child,.ops .tbl td:last-child{padding-left:0;padding-right:0}
 .ops .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 4px;min-height:28px;min-width:24px}
 .ops .del:focus-visible{outline:2px solid var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
@@ -1141,7 +1142,7 @@ function renderPf(c,LS){
   $('pfStats').innerHTML=S.map(([n,v])=>`<div class="stat"><span class="n">${n}</span><span class="v">${v}</span></div>`).join('');
   const ty={buy:t.tyBuy,sell:t.tySell,res:t.tyRes};
   $('pfOps').innerHTML=`<table class="tbl"><thead><tr><th scope="col">${t.cDate}</th><th scope="col">${t.cType}</th><th scope="col">${t.cUsd}</th><th scope="col">${t.cBtc}</th><th scope="col"><span hidden>${t.del}</span></th></tr></thead><tbody>`+
-    [...LEDGER].reverse().map(o=>`<tr><td>${new Date(o.d).toLocaleDateString(t.loc,{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'UTC'})}</td><td>${ty[o.type]}${o.res>0?' *':''}</td><td>${fmt(o.usd,2)}</td><td>${o.type==='res'?'–':fmt(o.btc,6)}</td><td><button type="button" class="del" data-del="${o.id}" aria-label="${t.del}">×</button></td></tr>`).join('')+'</tbody></table>';
+    [...LEDGER].reverse().map(o=>`<tr><td>${new Date(o.d).toLocaleDateString(t.loc,{day:'2-digit',month:'2-digit',year:'2-digit',timeZone:'UTC'})}</td><td>${ty[o.type]}${o.res>0?' *':''}</td><td>${fmt(o.usd,2)}</td><td>${o.type==='res'?'–':fmt(o.btc,8)}</td><td><button type="button" class="del" data-del="${o.id}" aria-label="${t.del}">×</button></td></tr>`).join('')+'</tbody></table>';
 }
 $('pfOps').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&confirm(T().delQ)){LEDGER=LEDGER.filter(o=>o.id!==b.dataset.del);saveLedger()}});
 $('mDate').value=today();
