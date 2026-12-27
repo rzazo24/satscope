@@ -206,3 +206,18 @@ test('Última descarga: se guarda y se lee igual; si está dañada, se ignora', 
     assert.equal(readLast(), null, bad.slice(0, 40));
   }
 });
+
+test('Copia del registro: avisa si no hay ninguna o si faltan 4 operaciones o más', () => {
+  const env = load(), status = l => json(env.get('backupStatus')(l)), save = env.get('saveBackup'), opKey = env.get('opKey');
+  const op = i => ({ id: 'x' + i, d: `2026-11-0${i}`, type: 'buy', usd: 20, btc: 0.0004, res: 0 }), ops = n => Array.from({ length: n }, (_, i) => op(i + 1));
+  assert.deepEqual(status([]), { d: null, n: 0, due: false });
+  assert.deepEqual(status(ops(1)), { d: null, n: 1, due: true });
+  save('2026-11-02', ops(2).map(opKey));
+  assert.deepEqual(status(ops(2)), { d: '2026-11-02', n: 0, due: false });
+  assert.deepEqual(status(ops(5)), { d: '2026-11-02', n: 3, due: false });
+  assert.deepEqual(status(ops(6)), { d: '2026-11-02', n: 4, due: true });
+  // Lo leído del CSV cuenta como la misma operación, aunque cambie el identificador
+  assert.equal(status(env.get('parseCSV')(env.get('toCSV')(ops(2)))).n, 0);
+  env.store.backup = '{mal';
+  assert.equal(status(ops(1)).due, true);
+});

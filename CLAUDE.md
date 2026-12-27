@@ -7,7 +7,7 @@ Idioma del proyecto: **español** (código comentado en español, commits en esp
 ## Restricciones
 - **Toda la app vive en `index.html`**: HTML, CSS y JS en línea, sin dependencias, sin framework y sin paso de compilación propio. No añadir `package.json`, bundlers ni librerías externas.
 - Solo se contactan estos dominios externos (lo comprueba `tests/files.test.mjs`): `api.binance.com`, `www.bitstamp.net`, `api.alternative.me`, los nodos de Polygon (`polygon-bor-rpc.publicnode.com`, `1rpc.io`, `polygon.drpc.org`) y enlaces a `github.com`. Nada de Google Fonts ni CDNs: las fuentes están en `fonts/`.
-- Todo el estado del usuario está en `localStorage` (`cfg`, `ledger`, `lang`, `theme`, `unit`, `wallet`, `eur`, `seenHelp`, `btFrom`, `last`: última descarga buena). No hay servidor ni cuentas.
+- Todo el estado del usuario está en `localStorage` (`cfg`, `ledger`, `lang`, `theme`, `unit`, `wallet`, `eur`, `seenHelp`, `btFrom`, `last`: última descarga buena, `backup`: operaciones ya copiadas en un CSV). No hay servidor ni cuentas.
 
 ## Estructura
 - `index.html`: la app. El script principal está ordenado en bloques; **los tests extraen bloques por estas marcas literales, no las renombres ni las muevas sin actualizar `tests/helpers.mjs`**:

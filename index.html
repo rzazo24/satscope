@@ -130,6 +130,9 @@ dialog.help::backdrop{background:rgba(0,0,0,.45)}
 .stat{border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;gap:2px}
 .stat .n{font-size:.75rem;color:var(--muted)}
 .stat .v{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.bk{margin-top:12px}
+.bk.due{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-left:3px solid var(--accent);padding:8px 10px;background:var(--bg);border-radius:0 6px 6px 0;color:var(--fg);font-size:.85rem}
+.bk.due span{flex:1 1 180px}
 .ops{max-height:320px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:6px}
 .ops .tbl{font-size:.8rem}
 .ops .tbl th,.ops .tbl td{padding:6px 4px}
@@ -262,7 +265,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
   </ul>
   <p>Tipos de operación: <strong>Compra</strong> (importe pagado, BTC recibido y parte pagada con la reserva), <strong>Venta</strong> (dólares recibidos y BTC vendido) y <strong>Ajuste de reserva</strong> (dinero que sumas a la reserva o, en negativo, que restas).</p>
   <p><strong>Si compras WBTC en Polygon</strong>, elige «WBTC (Polygon)» en «Lo que compras» (en los ajustes): la app hablará de WBTC. Si además escribes tu dirección pública de Polygon, la app lee tu saldo de WBTC, lo compara con el registro y te avisa si falta apuntar algo. Las ventas se calculan entonces con el saldo real de la wallet. Solo se lee: nunca se piden claves ni se firma nada.</p>
-  <p class="warn">El registro se guarda <strong>solo en este navegador</strong>. Usa «Exportar CSV» de vez en cuando como copia, e «Importar CSV» para recuperarlo en otro dispositivo. Al importar no se duplican las operaciones repetidas.</p>
+  <p class="warn">El registro se guarda <strong>solo en este navegador</strong>. Usa «Exportar CSV» de vez en cuando como copia, e «Importar CSV» para recuperarlo en otro dispositivo. La app te dice cuándo hiciste la última copia y te avisa si no hay ninguna o si faltan cuatro operaciones o más. Al importar no se duplican las operaciones repetidas.</p>
 
   <h3 id="h-backtest">Backtest</h3>
   <p>Simula semana a semana tu estrategia, con los ajustes actuales y desde el año que elijas, y la compara con dos <strong>DCA fijos</strong>: uno con tu mismo dinero repartido a partes iguales cada semana (el dato principal) y otro con la aportación base todas las semanas (la columna «DCA fijo» de la tabla). Usa los datos guardados para los años antiguos y los datos en directo para las semanas recientes. No incluye comisiones.</p>
@@ -391,7 +394,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
   </ul>
   <p>Trade types: <strong>Buy</strong> (amount paid, BTC received and the part paid from the reserve), <strong>Sell</strong> (dollars received and BTC sold) and <strong>Reserve adjustment</strong> (money you add to the reserve or, as a negative, take from it).</p>
   <p><strong>If you buy WBTC on Polygon</strong>, choose "WBTC (Polygon)" under "What you buy" (in the settings) and the app will talk about WBTC. If you also enter your public Polygon address, the app reads your WBTC balance, compares it with the log and tells you if something is missing. Sales are then worked out from your real wallet balance. It's read-only: no keys are ever asked for and nothing is signed.</p>
-  <p class="warn">The log is saved <strong>only in this browser</strong>. Use "Export CSV" now and then as a backup, and "Import CSV" to restore it on another device. Importing never duplicates trades you already have.</p>
+  <p class="warn">The log is saved <strong>only in this browser</strong>. Use "Export CSV" now and then as a backup, and "Import CSV" to restore it on another device. The app shows when you last made a backup and warns you if there is none or if four or more trades are missing from it. Importing never duplicates trades you already have.</p>
 
   <h3 id="h-backtest">Backtest</h3>
   <p>It simulates your strategy week by week, with the current settings and from the year you choose, and compares it with two <strong>fixed DCAs</strong>: one with your same money split equally every week (the main figure) and one with the base amount every week (the "Fixed DCA" column in the table). It uses saved data for the early years and live data for recent weeks. It doesn't include fees.</p>
@@ -505,6 +508,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <h2><span data-i18n="pf"></span><button type="button" class="qh" data-help="cartera" data-i18n-aria="helpOn">?</button></h2>
     <div class="stats" id="pfStats"></div>
     <p class="note" id="walletMsg" role="status" hidden></p>
+    <div class="bk note" id="backup" hidden><span id="bkText" role="status"></span><button type="button" class="btn" id="bkBtn" data-i18n="exp"></button></div>
     <p class="note" id="pfEmpty" data-i18n="pfEmpty"></p>
     <div class="ops" id="pfOps"></div>
     <p class="note" id="pfStar" data-i18n="star" hidden></p>
@@ -628,6 +632,11 @@ const I18N={
     addOp:'Añadir operación a mano',fType:'Tipo',fDate:'Fecha',fUsd:'Importe ($)',fBtc:'{U}',fRes:'De la reserva ($)',add:'Añadir',
     addNote:'Compra: importe total pagado y {U} recibido; «De la reserva» es la parte que salió de la reserva de ventas. Venta: dólares recibidos y {U} vendido. Ajuste de reserva: dinero que sumas (o restas, en negativo) a la reserva.',
     exp:'Exportar CSV',imp:'Importar CSV',impOk:n=>n===1?'Importada 1 operación nueva.':`Importadas ${n} operaciones nuevas.`,star:'* Pagada en parte con la reserva de ventas.',tooMuch:b=>`No puedes vender más {U} del que tienes registrado (${b}).`,impErr:'No se ha podido leer el archivo: debe ser un CSV exportado desde SatScope.',
+    bkNone:'No consta ninguna copia de tu registro. Si se borran los datos del navegador, lo pierdes.',
+    bkDue:(n,d)=>`Tienes ${n} operaciones sin copia (última copia: ${d}). Si se borran los datos del navegador, las pierdes.`,
+    bkFew:(n,d)=>`Última copia del registro: ${d}. ${n===1?'Falta 1 operación':`Faltan ${n} operaciones`} por copiar.`,
+    bkOk:d=>`Última copia del registro: ${d}. Incluye todas las operaciones.`,
+    expOk:'Copia exportada. Guárdala fuera de este dispositivo, por ejemplo en iCloud o en Google Drive.',
     pfNote:'El registro se guarda solo en este navegador. Exporta una copia de vez en cuando.',
     aBuyRes:(tot,a,r)=>`Compra ${tot} esta semana: ${a} de aportación + ${r} de tu reserva`,
     hResUsed:left=>`Miedo extremo: se usa tu reserva de ventas (después quedarán ${left}).`,
@@ -666,6 +675,11 @@ const I18N={
     addOp:'Add a trade by hand',fType:'Type',fDate:'Date',fUsd:'Amount ($)',fBtc:'{U}',fRes:'From reserve ($)',add:'Add',
     addNote:'Buy: total amount paid and {U} received; "From reserve" is the part that came from the sales reserve. Sell: dollars received and {U} sold. Reserve adjustment: money you add to (or take from, as a negative) the reserve.',
     exp:'Export CSV',imp:'Import CSV',impOk:n=>n===1?'Imported 1 new trade.':`Imported ${n} new trades.`,star:'* Partly paid with the sales reserve.',tooMuch:b=>`You can't sell more {U} than you have logged (${b}).`,impErr:'Couldn\'t read the file: it must be a CSV exported from SatScope.',
+    bkNone:'There is no record of any backup of your log. If your browser data is cleared, you lose it.',
+    bkDue:(n,d)=>`You have ${n} trades with no backup (last backup: ${d}). If your browser data is cleared, you lose them.`,
+    bkFew:(n,d)=>`Last log backup: ${d}. ${n===1?'1 trade is':`${n} trades are`} not in it yet.`,
+    bkOk:d=>`Last log backup: ${d}. It includes every trade.`,
+    expOk:'Backup exported. Keep it somewhere other than this device, such as iCloud or Google Drive.',
     pfNote:'The log is only saved in this browser. Export a copy now and then.',
     aBuyRes:(tot,a,r)=>`Buy ${tot} this week: ${a} contribution + ${r} from your reserve`,
     hResUsed:left=>`Extreme fear: your sales reserve is used (${left} left afterwards).`,
@@ -970,10 +984,22 @@ function parseCSV(text){
     return o;
   });
 }
+const opKey=o=>[o.d,o.type,o.usd,o.btc,o.res].join('|');
+// Copia del registro: qué operaciones están ya en un CSV exportado (o importado) y la fecha de la última copia.
+// Se avisa si nunca se ha hecho copia o si faltan 4 operaciones o más (un mes de compras semanales)
+const BACKUP_MIN=4;
+function readBackup(){
+  try{const b=JSON.parse(localStorage.getItem('backup'));return b&&/^\d{4}-\d{2}-\d{2}$/.test(b.d)&&Array.isArray(b.keys)?b:null}catch(e){return null}
+}
+function saveBackup(d,keys){try{localStorage.setItem('backup',JSON.stringify({d,keys:[...new Set(keys)]}))}catch(e){}}
+function backupStatus(list){
+  const b=readBackup(),have=new Set(b?b.keys:[]),n=list.filter(o=>!have.has(opKey(o))).length;
+  return {d:b?b.d:null,n,due:n>0&&(!b||n>=BACKUP_MIN)};
+}
 // Añade las operaciones nuevas y salta las que ya estaban (misma fecha, tipo e importes)
 function mergeOps(list,incoming){
-  const key=o=>[o.d,o.type,o.usd,o.btc,o.res].join('|'),have=new Set(list.map(key)),out=[...list];let added=0;
-  for(const o of incoming)if(!have.has(key(o))){out.push(o);have.add(key(o));added++}
+  const have=new Set(list.map(opKey)),out=[...list];let added=0;
+  for(const o of incoming)if(!have.has(opKey(o))){out.push(o);have.add(opKey(o));added++}
   return {list:out,added};
 }
 let CUR=null,FORM=false,UNDO_ASK=null,REM=null; // REM: lo que falta de la operación de la semana (lo que rellena el formulario) // UNDO_ASK: operación de la semana pendiente de confirmar su borrado
@@ -1132,8 +1158,13 @@ function renderWallet(LS){
     m.textContent=Math.abs(d)<5e-9?t.wOk(fmt(WALLET.bal,8)):t.wDiff(fmt(WALLET.bal,8),fmt(LS.btc,8),(d>0?'+':'−')+fmt(Math.abs(d),8));
   }
 }
+function renderBackup(){
+  const t=T(),b=backupStatus(LEDGER),box=$('backup');
+  box.hidden=!LEDGER.length;box.classList.toggle('due',b.due);$('bkBtn').hidden=!b.due;
+  $('bkText').textContent=!b.d?t.bkNone:b.due?t.bkDue(b.n,fdate(b.d)):b.n?t.bkFew(b.n,fdate(b.d)):t.bkOk(fdate(b.d));
+}
 function renderPf(c,LS){
-  renderWallet(LS);
+  renderWallet(LS);renderBackup();
   const t=T(),has=LEDGER.length>0;
   $('pfEmpty').hidden=has;$('pfStar').hidden=!LEDGER.some(o=>o.res>0);$('pfOps').hidden=!has;$('pfStats').hidden=!has;$('expBtn').disabled=!has;
   if(!has)return;
@@ -1157,15 +1188,19 @@ $('addForm').addEventListener('submit',e=>{
   LEDGER.push(o);saveLedger();$('mUsd').value='';$('mBtc').value='';$('mRes').value=0;
 });
 // CSV: fecha,tipo,usd,btc,reserva_usada (tipo: buy | sell | res)
-$('expBtn').addEventListener('click',()=>{
+function exportCSV(){
   const csv=toCSV(LEDGER);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`satscope-${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-});
+  saveBackup(today(),LEDGER.map(opKey));renderBackup();$('pfMsg').textContent=T().expOk;
+}
+$('expBtn').addEventListener('click',exportCSV);
+$('bkBtn').addEventListener('click',exportCSV);
 $('impBtn').addEventListener('click',()=>$('impFile').click());
 $('impFile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
-    const {list,added}=mergeOps(LEDGER,parseCSV(await f.text()));
+    const ops=parseCSV(await f.text()),{list,added}=mergeOps(LEDGER,ops),b=readBackup();
+    if(ops.length)saveBackup(b?b.d:today(),[...(b?b.keys:[]),...ops.map(opKey)]); // lo importado ya está en un archivo
     LEDGER=list;saveLedger();$('pfMsg').textContent=T().impOk(added);
   }catch(_){$('pfMsg').textContent=T().impErr}
 });

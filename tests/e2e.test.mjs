@@ -737,3 +737,44 @@ test('La tabla de operaciones muestra los 8 decimales de WBTC sin tener que desp
     } finally { await p.close(); }
   }
 });
+
+test('Aviso de copia del registro: aparece sin copia, se quita al exportar y vuelve con 4 operaciones nuevas', { skip }, async () => {
+  const ops = Array.from({ length: 5 }, (_, i) => ({ id: 'o' + i, d: `2026-11-1${i}`, type: 'buy', usd: 20, btc: 0.00042391, res: 0 }));
+  const p = await open({ storage: { seenHelp: '1', ledger: JSON.stringify(ops.slice(0, 1)) } });
+  const due = () => p.ev("document.getElementById('backup').classList.contains('due')&&!document.getElementById('bkBtn').hidden");
+  const add = n => p.ev(`LEDGER.push(...${JSON.stringify(ops)}.slice(1,${n}));LEDGER=LEDGER.filter((o,i,a)=>a.findIndex(x=>x.id===o.id)===i);saveLedger()`);
+  try {
+    assert.equal(await due(), true);
+    assert.match(await text(p, 'bkText'), /^No consta ninguna copia/);
+    await p.ev("document.getElementById('bkBtn').click()");
+    assert.equal(await due(), false);
+    assert.match(await text(p, 'bkText'), /Incluye todas las operaciones\.$/);
+    assert.match(await text(p, 'pfMsg'), /^Copia exportada/);
+    await add(2);
+    assert.equal(await due(), false);
+    assert.match(await text(p, 'bkText'), /Falta 1 operación por copiar\.$/);
+    await add(5);
+    assert.equal(await due(), true);
+    assert.match(await text(p, 'bkText'), /^Tienes 4 operaciones sin copia/);
+    assert.equal(await p.ev('document.documentElement.scrollWidth > innerWidth'), false);
+    // Se recuerda al volver a abrir la app
+    await p.ev("document.getElementById('expBtn').click()");
+    await p.go();
+    assert.equal(await due(), false);
+    // Sin operaciones no se muestra nada
+    await p.ev('LEDGER=[];saveLedger()');
+    assert.equal(await p.ev("document.getElementById('backup').hidden"), true);
+    assert.deepEqual(p.errors, []);
+  } finally { await p.close(); }
+});
+
+test('Importar un CSV cuenta como copia de lo importado', { skip }, async () => {
+  const p = await open({ storage: { seenHelp: '1' } });
+  try {
+    await p.ev(`(()=>{const dt=new DataTransfer();dt.items.add(new File(['date,type,usd,btc,from_reserve\\n2026-11-09,buy,20,0.00042391,0\\n'],'r.csv',{type:'text/csv'}));
+      const i=document.getElementById('impFile');i.files=dt.files;i.dispatchEvent(new Event('change'))})()`);
+    await until(p, "document.getElementById('pfMsg').textContent.startsWith('Importada 1')");
+    assert.match(await text(p, 'bkText'), /Incluye todas las operaciones/);
+    assert.deepEqual(p.errors, []);
+  } finally { await p.close(); }
+});
