@@ -170,3 +170,39 @@ test('Progreso de la semana: venta en varias partes (se mide en BTC)', () => {
   assert.equal(wp(cur, [{ type: 'sell', usd: 159, btc: 0.00199, res: 0 }], 80000).partial, false); // falta < 2 %
 });
 
+
+test('Señal de la semana en curso: del lunes a las 00:00 UTC al domingo', () => {
+  const env = load(), isFresh = env.get('isFresh'), weekEnd = env.get('weekEnd');
+  assert.equal(isFresh('2026-12-20', Date.UTC(2026, 11, 21)), true);
+  assert.equal(isFresh('2026-12-20', Date.UTC(2026, 11, 28) - 1), true);
+  assert.equal(isFresh('2026-12-20', Date.UTC(2026, 11, 28)), false);
+  assert.equal(weekEnd('2026-12-20'), Date.UTC(2026, 11, 28));
+  env.run("SRC='snap'"); // la instantánea fecha la semana en el lunes
+  assert.equal(isFresh('2026-11-09', Date.UTC(2026, 10, 15, 23)), true);
+  assert.equal(isFresh('2026-11-09', Date.UTC(2026, 11, 27)), false);
+  assert.equal(weekEnd('2026-11-09'), Date.UTC(2026, 10, 16));
+});
+
+test('La fecha de la operación cae en la semana de la señal aunque el día local y el UTC no coincidan', () => {
+  const opDate = load().get('opDate');
+  assert.equal(opDate('2026-12-20', '2026-12-23', Date.UTC(2026, 11, 23, 12)), '2026-12-23');
+  // España, lunes 28 a las 0:30: en UTC aún es domingo 27 y vale la señal anterior
+  assert.equal(opDate('2026-12-20', '2026-12-28', Date.UTC(2026, 11, 27, 23, 30)), '2026-12-27');
+  // América, domingo 20 por la noche: en UTC ya es lunes 21 y la señal es la nueva
+  assert.equal(opDate('2026-12-20', '2026-12-20', Date.UTC(2026, 11, 21, 1)), '2026-12-21');
+  // Señal ya caducada (página abierta desde la semana pasada): se respeta la fecha local
+  assert.equal(opDate('2026-12-20', '2026-12-28', Date.UTC(2026, 11, 28, 9)), '2026-12-28');
+});
+
+test('Última descarga: se guarda y se lee igual; si está dañada, se ignora', () => {
+  const env = load(), readLast = env.get('readLast');
+  assert.equal(readLast(), null);
+  const rows = Array.from({ length: 12 }, (_, i) => ({ t: `2026-10-${10 + i}`, p: 50000, w200: 0.7, rsi: 30, fng: i ? 10 : null, dd: 60 }));
+  env.get('saveLast')({ rows, now: 49000, src: 'Binance', fng: 'live' }, 123);
+  assert.deepEqual(json(readLast()), { rows, now: 49000, src: 'Binance', fng: 'live', at: 123 });
+  const good = env.store.last;
+  for (const bad of ['{', 'null', good.replace('"now":49000', '"now":0'), good.replace('"rsi":30', '"rsi":null'), good.replace('"at":123', '"at":"x"')]) {
+    env.store.last = bad;
+    assert.equal(readLast(), null, bad.slice(0, 40));
+  }
+});

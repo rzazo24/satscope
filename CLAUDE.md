@@ -7,7 +7,7 @@ Idioma del proyecto: **español** (código comentado en español, commits en esp
 ## Restricciones
 - **Toda la app vive en `index.html`**: HTML, CSS y JS en línea, sin dependencias, sin framework y sin paso de compilación propio. No añadir `package.json`, bundlers ni librerías externas.
 - Solo se contactan estos dominios externos (lo comprueba `tests/files.test.mjs`): `api.binance.com`, `www.bitstamp.net`, `api.alternative.me`, los nodos de Polygon (`polygon-bor-rpc.publicnode.com`, `1rpc.io`, `polygon.drpc.org`) y enlaces a `github.com`. Nada de Google Fonts ni CDNs: las fuentes están en `fonts/`.
-- Todo el estado del usuario está en `localStorage` (`cfg`, `ledger`, `lang`, `theme`, `unit`, `wallet`, `eur`, `seenHelp`, `btFrom`). No hay servidor ni cuentas.
+- Todo el estado del usuario está en `localStorage` (`cfg`, `ledger`, `lang`, `theme`, `unit`, `wallet`, `eur`, `seenHelp`, `btFrom`, `last`: última descarga buena). No hay servidor ni cuentas.
 
 ## Estructura
 - `index.html`: la app. El script principal está ordenado en bloques; **los tests extraen bloques por estas marcas literales, no las renombres ni las muevas sin actualizar `tests/helpers.mjs`**:
@@ -38,6 +38,8 @@ Puntuación 0–100 = media ponderada de Fear & Greed (30), caída desde máximo
 - **CSS**: `[hidden]{display:none!important}` existe porque reglas con `display` pisaban `hidden`. Los campos comparten estilo (`input:not([type=checkbox]):not([type=file]),select`, 16 px para evitar el zoom de iPhone). `.btn` usa `box-sizing:border-box` para que un `<a class="btn">` mida igual que un `<button>`. El recuadro de foco solo se ve en modo teclado (clase `kbd` en `<html>`, que se activa con Tab).
 - **Service worker**: la caché en tiempo de ejecución solo sirve y guarda rutas de `SHELL` exactas, sin parámetros y sin `ignoreSearch`; `/sw.js` y todo lo demás va a la red. Solo la navegación a `/` devuelve la app guardada: otras navegaciones (p. ej. `/recordatorio.ics`) deben llegar a la red. Lo cubre `tests/sw.test.mjs`.
 - **Números**: todo se formatea con `fmt`/`usd`, que usan `useGrouping:'always'` (en español, «9.243 $» también con 4 cifras). Un test que construya cifras esperadas debe usar el mismo formato. El CSV no pasa por `fmt`: guarda y lee números sin formato. En cifras grandes con fuente monoespaciada no pongas espacios entre número y símbolo (Safari les da el ancho de un carácter entero): separa el símbolo en un `<span>` con margen, como en `#btDiffV`.
+- **Datos de otra semana**: `render` solo propone una operación si `isFresh(r.t)`; si no, muestra «Sin datos de esta semana». Los tests e2e con la instantánea (`SRC==="snap"`) o con `last` antiguo dependen de ello. `loadData` se repite al volver a la app (`refreshIfOld`), nunca con el formulario abierto.
+- **Fecha de la operación**: la semana va de lunes a domingo en UTC, pero `today()` es local; «Marcar como hecha» usa `opDate(CUR.t)` para que el lunes de 0:00 a 1:00 (España) cuente en la semana que termina.
 - **Operación de la semana**: el objetivo (compra o venta) se calcula con la reserva y el BTC de antes de las operaciones de esa semana; si no, cambiaría al apuntar una parte. `weekProgress` decide si está a medias (falta más del 2 % o de 0,50 $) y qué propone el formulario.
 - **Ajustes**: solo se guardan las diferencias con `DEF` en `cfg`; la versión antigua `dcaCfg` se migra con `migrateCfg`.
 - **Textos nuevos**: añádelos en `es` y `en` con los mismos parámetros; si un parámetro elige variante en vez de insertarse, decláralo en `SELECTORS` de `tests/i18n.test.mjs`.

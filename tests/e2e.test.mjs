@@ -159,11 +159,16 @@ test('Si Binance está caído, usa Bitstamp', { skip }, async () => {
   } finally { await p.close(); }
 });
 
-test('Si no hay ninguna API, usa la instantánea guardada', { skip }, async () => {
+test('Sin APIs ni descarga guardada: instantánea, sin proponer ninguna operación', { skip }, async () => {
   const p = await open({ fail: ['binance', 'bitstamp', 'alternative.me'] });
   try {
     assert.match(await p.ev("document.getElementById('src').textContent"), /^Sin conexión a las APIs/);
-    assert.match(await p.ev("document.getElementById('score').innerText"), /^\d+/);
+    // La instantánea es de otra semana: ni puntuación ni importe
+    assert.match(await p.ev("document.getElementById('score').innerText"), /^–/);
+    assert.equal(await p.ev("document.getElementById('action').textContent"), 'Sin datos de esta semana');
+    assert.match(await p.ev("document.getElementById('price').textContent"), /^Último precio guardado/);
+    assert.equal(await p.ev("!!document.querySelector('[data-mark]')"), false, 'no se puede marcar como hecha');
+    assert.equal(await p.ev("document.getElementById('pend').hidden"), true);
     assert.equal(await p.ev("document.getElementById('eur').hidden"), true, 'sin tipo de cambio no se muestran euros');
     assert.deepEqual(p.errors, []);
   } finally { await p.close(); }
@@ -648,3 +653,71 @@ test('El objetivo de la semana no cambia al apuntar una parte pagada con la rese
   } finally { await p.close(); }
 });
 
+
+const ALWAYS_BUY = JSON.stringify({ sellAt: 101, m0: 2, m1: 2, m2: 2, m3: 2, m4: 2 }); // siempre compra 20 $
+const text = (p, id) => p.ev(`document.getElementById('${id}').textContent`);
+const until = async (p, expr) => { for (let i = 0; i < 100; i++) { if (await p.ev(expr)) return; await wait(100); } throw new Error('no se cumple: ' + expr); };
+
+test('Sin conexión: la última descarga de esta semana da la misma señal; la de otra semana, ninguna', { skip }, async () => {
+  const fail = []; // se cambia durante el test para tirar y levantar las APIs
+  const p = await open({ fail, storage: { seenHelp: '1', cfg: ALWAYS_BUY } });
+  try {
+    const action = await text(p, 'action'), score = await text(p, 'score');
+    assert.match(action, /^Compra 20/);
+    fail.push('binance', 'bitstamp', 'alternative.me');
+    await p.go();
+    assert.match(await text(p, 'src'), /^Sin conexión a las APIs · última descarga: /);
+    assert.equal(await text(p, 'action'), action);
+    assert.equal(await text(p, 'score'), score);
+    assert.match(await text(p, 'price'), /^Último precio guardado: .*Señal con el cierre semanal/);
+    assert.match(await text(p, 'pend'), /^Pendiente: tienes hasta el \S+ \d+ de \S+ \(.+\)\.$/, 'sin precio en directo no dice cuánto se ha movido');
+    // La misma descarga, pero sin la última semana
+    await p.ev("(()=>{const C=JSON.parse(localStorage.getItem('last'));C.rows.pop();localStorage.setItem('last',JSON.stringify(C))})()");
+    await p.go();
+    assert.equal(await text(p, 'pill'), 'Sin datos');
+    assert.equal(await text(p, 'action'), 'Sin datos de esta semana');
+    assert.equal(await p.ev("!!document.querySelector('[data-mark]')"), false);
+    assert.equal(await p.ev('document.documentElement.scrollWidth > innerWidth'), false);
+    // Vuelve la conexión
+    fail.length = 0;
+    await p.ev("document.querySelector('[data-retry]').click()");
+    await until(p, "document.getElementById('src').textContent.startsWith('Datos en directo')");
+    assert.equal(await text(p, 'action'), action);
+    assert.deepEqual(p.errors, []);
+  } finally { await p.close(); }
+});
+
+test('Operación pendiente: plazo y movimiento del precio, hasta que se apunta', { skip }, async () => {
+  const p = await open({ storage: { seenHelp: '1', cfg: ALWAYS_BUY } });
+  try {
+    assert.match(await text(p, 'pend'), /^Pendiente: tienes hasta el .+\. La cantidad no cambia aunque se mueva el precio \([+-]?\d+ % desde el cierre semanal\)\.$/);
+    await p.ev("document.querySelector('#langSeg [data-lang=en]').click()");
+    assert.match(await text(p, 'pend'), /^Pending: you have until .+ since the weekly close\)\.$/);
+    await p.ev("document.querySelector('[data-mark]').click()");
+    await p.ev("document.querySelector('#doneForm button[type=submit]').click()");
+    assert.equal(await p.ev("document.getElementById('pend').hidden"), true);
+    assert.deepEqual(p.errors, []);
+  } finally { await p.close(); }
+});
+
+test('Al volver a la app se actualizan los datos viejos, pero no con el formulario abierto', { skip }, async () => {
+  const p = await open({ storage: { seenHelp: '1', cfg: ALWAYS_BUY } });
+  const back = "document.dispatchEvent(new Event('visibilitychange'))";
+  try {
+    // App abierta desde la semana pasada: los datos en memoria son de otra semana
+    await p.ev('ROWS=ROWS.slice(0,-1);render()');
+    assert.equal(await text(p, 'action'), 'Sin datos de esta semana', 'también vale para datos en directo');
+    await p.ev(back);
+    await until(p, "document.getElementById('action').textContent.startsWith('Compra 20')");
+    // Con el formulario abierto no se recarga, y redibujar conserva lo escrito y el foco
+    await p.ev("document.querySelector('[data-mark]').click();document.getElementById('dUsd').value='19.5';document.getElementById('dBtc').value='0.0004';LOADED=0");
+    await p.ev(back);
+    assert.equal(await p.ev('LOADING'), false);
+    await p.ev('render()');
+    assert.deepEqual(await p.ev("[document.getElementById('dUsd').value,document.getElementById('dBtc').value,document.activeElement.id]"), ['19.5', '0.0004', 'dUsd']);
+    // Al cancelar, sí se actualiza
+    await p.ev("document.querySelector('[data-cancel]').click()");
+    await until(p, 'LOADED>0&&!LOADING');
+    assert.deepEqual(p.errors, []);
+  } finally { await p.close(); }
+});

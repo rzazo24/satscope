@@ -40,7 +40,8 @@ You can change the weights, multipliers, base amount and sell threshold under "S
 - **Live:** daily BTCUSDT candles from [Binance](https://www.binance.com) (3 calls of 1,000 days) and the Fear & Greed index from [alternative.me](https://alternative.me/crypto/fear-and-greed-index/). Your browser makes these calls.
 - **Price fallback:** if Binance fails, daily candles come from [Bitstamp](https://www.bitstamp.net). Over the last 104 weeks the score differs by less than 0.2 points between the two.
 - **Fear & Greed fallback:** if alternative.me fails, the snapshot's weekly values are used; if they don't cover the week, the score is worked out without that indicator and the app says so.
-- **Built-in snapshot:** if no price source works, the page uses a weekly snapshot (Bitstamp prices, from February 2018 to 9 November 2026).
+- **Offline:** if no price source works, the last download, saved in the browser, is used. If the data is not from the current week, the app doesn't suggest any trade.
+- **Built-in snapshot:** if there is no saved download either, the page uses a weekly snapshot (Bitstamp prices, from February 2018 to 9 November 2026).
 - Each call times out after 10 seconds, so a hanging API doesn't block the app.
 
 ## Other features
@@ -52,7 +53,7 @@ You can change the weights, multipliers, base amount and sell threshold under "S
 - **Backtest** from any year you choose: your strategy against fixed DCA. The main figure compares with a fixed DCA that invests the same money split equally every week, so it only measures whether the strategy buys better; fixed DCA with the base amount stays as a reference.
 - Light, dark or automatic theme.
 - Optional euro equivalent for the action and the price. The strategy and the log stay in dollars, since purchases are made with dollar stablecoins (USDT or USDC) on Polygon.
-- Weekly calendar reminder (.ics), every Monday at 9:00.
+- Weekly calendar reminder (.ics), every Monday and Thursday at 9:00.
 - Fonts served from the site itself: nothing is requested from Google and the app works fully offline.
 - Installable as an app (PWA): works offline and lets you know when a new version is out.
 - Visit analytics with [Vercel Web Analytics](https://vercel.com/docs/analytics): no cookies and no personal data.

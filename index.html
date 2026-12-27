@@ -120,6 +120,7 @@ dialog.help::backdrop{background:rgba(0,0,0,.45)}
 .btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .btn:focus-visible,.lnk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lnk{font:inherit;font-size:.85rem;border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer;padding:4px}
+#pend{margin-top:10px;color:var(--fg)}
 .done{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem}
 .done:empty{display:none}
 .done .ok{color:var(--buy);font-weight:600}
@@ -215,7 +216,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <li>Haz la operación donde compres habitualmente, por ejemplo en Polygon.</li>
     <li>Pulsa <strong>«Marcar como hecha»</strong> y corrige el importe y los BTC con lo que pagaste y recibiste de verdad. Si la haces en varias partes, apunta la primera y la app te dirá cuánto llevas, con un botón para apuntar lo que falta.</li>
   </ol>
-  <p>Si quieres que te lo recuerde, usa <strong>«Recordatorio semanal»</strong> (en Tu cartera): añade a tu calendario un aviso cada lunes a las 9:00.</p>
+  <p>Si quieres que te lo recuerde, usa <strong>«Recordatorio semanal»</strong> (en Tu cartera): añade a tu calendario un aviso cada lunes a las 9:00 y otro el jueves, por si la operación sigue pendiente.</p>
 
   <h3 id="h-puntuacion">La puntuación</h3>
   <p>Va de <strong>0</strong> (miedo extremo: el precio está barato respecto a su historia) a <strong>100</strong> (euforia). Según el tramo, tu aportación base de <span data-v="usd:base"></span> se multiplica así:</p>
@@ -279,7 +280,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <li><strong>Euros</strong>: el cambio EUR/USD de Binance o de Bitstamp.</li>
     <li><strong>Saldo de WBTC</strong> (opcional): nodos públicos de Polygon (publicnode, 1rpc o drpc).</li>
   </ul>
-  <p>Si no hay ninguna fuente disponible, la app usa una copia semanal guardada en la propia página. La línea bajo «SatScope» dice siempre qué datos se están usando.</p>
+  <p>Si no hay ninguna fuente disponible, la app usa los datos de tu última descarga, guardados en este navegador, o, si no los hay, una copia incluida en la propia página. Si esos datos no son de esta semana, no propone ninguna operación: verás «Sin datos de esta semana». La línea bajo «SatScope» dice siempre qué datos se están usando.</p>
   <p><strong>Semanas cerradas</strong>: la señal usa el cierre del domingo, que termina a las 00:00 UTC del lunes (la 1:00 o las 2:00 en España). Por eso es la misma toda la semana.</p>
 
   <h3 id="h-app">Instalar y actualizar</h3>
@@ -287,7 +288,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <li><strong>Instalar</strong>: en Android y en Chrome o Edge de escritorio, con el botón «Instalar app» o el icono de la barra de direcciones. En iPhone o iPad, Compartir → «Añadir a pantalla de inicio».</li>
     <li><strong>Sin conexión</strong>: la app abre igual y usa los datos guardados.</li>
     <li><strong>Versiones nuevas</strong>: aparece un aviso abajo; pulsa «Actualizar».</li>
-    <li><strong>Recordatorio</strong>: «Recordatorio semanal» añade a tu calendario un aviso cada lunes a las 9:00.</li>
+    <li><strong>Recordatorio</strong>: «Recordatorio semanal» añade a tu calendario un aviso cada lunes y cada jueves a las 9:00.</li>
   </ul>
 
   <h3 id="h-privacidad">Privacidad</h3>
@@ -299,12 +300,14 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <dd>Nada especial: no hace falta recuperarla. La semana siguiente sigue la acción que toque. Aparecerá en «Semanas saltadas» para que lo tengas en cuenta.</dd>
     <dt>¿Por qué la puntuación no cambia aunque el precio se mueva?</dt>
     <dd>Porque solo usa semanas cerradas. El precio actual aparece debajo de la acción, pero la señal no cambia hasta el próximo cierre del domingo.</dd>
+    <dt>No compré el lunes y el precio ha cambiado. ¿Cambia la cantidad?</dt>
+    <dd>No. La señal vale toda la semana, hasta el siguiente cierre del domingo. Mientras la operación esté pendiente, la app te muestra hasta cuándo tienes y cuánto se ha movido el precio desde el cierre.</dd>
     <dt>¿Por qué todo va en dólares?</dt>
     <dd>Porque las compras se hacen con stablecoins en dólares, como USDT o USDC. Si te resulta útil, activa la equivalencia en euros en los ajustes.</dd>
     <dt>He cambiado de móvil, ¿cómo recupero mi registro?</dt>
     <dd>Exporta el CSV en el dispositivo antiguo e impórtalo en el nuevo. Si ya no tienes el antiguo, añade las operaciones a mano.</dd>
     <dt>Arriba pone «Sin conexión a las APIs».</dt>
-    <dd>Las fuentes de datos no responden y la app está usando los datos guardados. Comprueba tu conexión y vuelve a abrirla.</dd>
+    <dd>Las fuentes de datos no responden y la app está usando los datos guardados. Si son de esta semana, la señal es la misma y puedes seguirla. Si no, verás «Sin datos de esta semana»: comprueba tu conexión y pulsa «Reintentar».</dd>
   </dl>
 
   <h3 id="h-codigo">Código fuente</h3>
@@ -342,7 +345,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <li>Make the trade wherever you usually buy, for example on Polygon.</li>
     <li>Tap <strong>"Mark as done"</strong> and correct the amount and BTC to what you actually paid and received. If you do it in several parts, log the first one and the app will show how much you've done, with a button to log the rest.</li>
   </ol>
-  <p>If you'd like a reminder, use <strong>"Weekly reminder"</strong> (under Your portfolio): it adds an alert to your calendar every Monday at 9:00.</p>
+  <p>If you'd like a reminder, use <strong>"Weekly reminder"</strong> (under Your portfolio): it adds an alert to your calendar every Monday at 9:00 and another on Thursday, in case the trade is still pending.</p>
 
   <h3 id="h-puntuacion">The score</h3>
   <p>It runs from <strong>0</strong> (extreme fear: the price is cheap compared with its history) to <strong>100</strong> (euphoria). Depending on the band, your base amount of <span data-v="usd:base"></span> is multiplied like this:</p>
@@ -406,7 +409,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <li><strong>Euros</strong>: the EUR/USD rate from Binance or Bitstamp.</li>
     <li><strong>WBTC balance</strong> (optional): public Polygon nodes (publicnode, 1rpc or drpc).</li>
   </ul>
-  <p>If no source is available, the app uses a weekly copy saved in the page itself. The line under "SatScope" always says which data is in use.</p>
+  <p>If no source is available, the app uses the data from your last download, saved in this browser, or, if there is none, a copy built into the page. If that data is not from this week, it doesn't suggest any trade: you'll see "No data for this week". The line under "SatScope" always says which data is in use.</p>
   <p><strong>Closed weeks</strong>: the signal uses Sunday's close, which ends at 00:00 UTC on Monday. That's why it stays the same all week.</p>
 
   <h3 id="h-app">Installing and updating</h3>
@@ -414,7 +417,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <li><strong>Install</strong>: on Android and in desktop Chrome or Edge, with the "Install app" button or the icon in the address bar. On iPhone or iPad, Share → "Add to Home Screen".</li>
     <li><strong>Offline</strong>: the app still opens and uses saved data.</li>
     <li><strong>New versions</strong>: a notice appears at the bottom; tap "Update".</li>
-    <li><strong>Reminder</strong>: "Weekly reminder" adds an alert to your calendar every Monday at 9:00.</li>
+    <li><strong>Reminder</strong>: "Weekly reminder" adds an alert to your calendar every Monday and Thursday at 9:00.</li>
   </ul>
 
   <h3 id="h-privacidad">Privacy</h3>
@@ -426,12 +429,14 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
     <dd>Nothing special: there's no need to catch up. The next week, just follow whatever action comes up. It will show under "Weeks skipped" so you're aware of it.</dd>
     <dt>Why doesn't the score change when the price moves?</dt>
     <dd>Because it only uses closed weeks. The current price appears below the action, but the signal doesn't change until the next Sunday close.</dd>
+    <dt>I didn't buy on Monday and the price has changed. Does the amount change?</dt>
+    <dd>No. The signal holds all week, until the next Sunday close. While the trade is pending, the app shows how long you have and how much the price has moved since the close.</dd>
     <dt>Why is everything in dollars?</dt>
     <dd>Because purchases are made with dollar stablecoins, such as USDT or USDC. If it helps, turn on the euro equivalent in the settings.</dd>
     <dt>I've changed phones. How do I get my trade log back?</dt>
     <dd>Export the CSV on the old device and import it on the new one. If you no longer have the old one, add the trades by hand.</dd>
     <dt>The header says "APIs unreachable".</dt>
-    <dd>The data sources aren't responding and the app is using saved data. Check your connection and open it again.</dd>
+    <dd>The data sources aren't responding and the app is using saved data. If it's from this week, the signal is the same and you can follow it. If not, you'll see "No data for this week": check your connection and tap "Try again".</dd>
   </dl>
 
   <h3 id="h-codigo">Source code</h3>
@@ -476,6 +481,7 @@ try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.do
         <div class="sub" id="hint"></div>
         <div class="sub" id="eur" hidden></div>
         <div class="sub" id="price"></div>
+        <div class="sub" id="pend" hidden></div>
         <div class="done" id="done"></div>
       </div>
     </div>
@@ -589,7 +595,7 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 
 // Idioma
 const I18N={
-  es:{loc:'es-ES',desc:'Panel de DCA dinámico para Bitcoin',loading:'Cargando…',live:(s,f)=>`Datos en directo · ${s}${f==='live'?' + alternative.me':f==='snap'?' · Fear & Greed no disponible: se usan los valores guardados':' · Fear & Greed no disponible: la puntuación se calcula sin él'}`,snap:d=>`Sin conexión a las APIs · datos guardados del ${d}`,
+  es:{loc:'es-ES',desc:'Panel de DCA dinámico para Bitcoin',loading:'Cargando…',live:(s,f)=>`Datos en directo · ${s}${f==='live'?' + alternative.me':f==='snap'?' · Fear & Greed no disponible: se usan los valores guardados':' · Fear & Greed no disponible: la puntuación se calcula sin él'}`,snap:d=>`Sin conexión a las APIs · datos guardados del ${d}`,cached:d=>`Sin conexión a las APIs · última descarga: ${d}`,
     theme:'Tema',lUnit:'Lo que compras',lWallet:'Tu dirección de Polygon (opcional)',
     walletNote:'Solo se usa para leer tu saldo de WBTC en un nodo público de Polygon: nunca se piden claves ni se firma nada. Se guarda solo en este navegador.',
     walletBad:'La dirección debe empezar por 0x y tener 42 caracteres.',wLoading:'Leyendo tu saldo de WBTC en Polygon…',wErr:'No se ha podido leer tu saldo en Polygon. Se usa el registro.',
@@ -602,6 +608,9 @@ const I18N={
     sell:'Vender',buy:'Comprar',hold:'Esperar',
     aSell:p=>`Vende el ${p} % de tu {U} esta semana`,aBuy:(a,m)=>`Compra ${a} $ esta semana (×${m})`,aHold:'Esta semana no toca comprar ni vender',
     price:p=>`BTC ahora a ${p} $`,wk:(d,n)=>`Señal con el cierre semanal del ${d} · la siguiente, tras el cierre del ${n}`,wkSnap:d=>`Señal con los datos guardados del ${d}`,
+    priceOld:(p,d)=>`Último precio guardado: ${p} $ (${d})`,noData:'Sin datos',aNoData:'Sin datos de esta semana',retry:'Reintentar',
+    hNoData:d=>`No se han podido descargar los precios. La última señal guardada es del ${d} y ya no vale para esta semana.`,
+    pend:(d,h)=>`Pendiente: tienes hasta el ${d} (${h}).`,pendP:p=>`La cantidad no cambia aunque se mueva el precio (${p} desde el cierre semanal).`,
     bt:'Backtest',btFrom:'Desde',btMore:'más que un DCA fijo con el mismo dinero',btLess:'menos que un DCA fijo con el mismo dinero',btSame:'igual que un DCA fijo con el mismo dinero',btVals:(a,b)=>`${a} con tu estrategia frente a ${b}.`,btAvg:(a,b)=>`Precio medio de compra: ${a} con tu estrategia frente a ${b} con el DCA equivalente.`,btEq:(inv,w,n)=>`DCA equivalente: tus ${inv} repartidos a partes iguales, ${w} por semana durante ${n} semanas.`,btDyn:'Tu estrategia',btDca:'DCA fijo',rInv:'Invertido',rBtc:'BTC acumulado',rSold:'Reserva en efectivo',rVal:'Valor hoy',rRet:'Rentabilidad',rAvg:'Precio medio de compra',
     btNote:'Simulación semanal con los ajustes de abajo. Lo vendido se guarda como reserva y se usa para comprar el doble cuando la puntuación baja del umbral de reserva. DCA fijo: la aportación base todas las semanas. Sin comisiones. Valor hoy = BTC × último cierre semanal + reserva sin usar. El dato principal compara con un DCA fijo que invierte tu mismo dinero repartido a partes iguales cada semana; la columna «DCA fijo» usa la aportación base como referencia.',
     lReuse:'Usar reserva por debajo de',lEur:'Mostrar equivalencia en euros',
@@ -624,7 +633,7 @@ const I18N={
     hResEmpty:'Miedo extremo: si tuvieras reserva de ventas, esta semana se usaría para comprar el doble.',
     hSell:'Lo que cobres pasa a tu reserva de ventas y se usará para comprar más en las semanas de miedo extremo.',
     iF:'Fear & Greed',iD:'Caída desde máximo',iW:'Precio / MA200 semanas',iR:'RSI semanal',weight:'peso',adds:'Aporta'},
-  en:{loc:'en-US',desc:'Dynamic DCA dashboard for Bitcoin',loading:'Loading…',live:(s,f)=>`Live data · ${s}${f==='live'?' + alternative.me':f==='snap'?' · Fear & Greed unavailable: using saved values':' · Fear & Greed unavailable: the score is worked out without it'}`,snap:d=>`APIs unreachable · saved data from ${d}`,
+  en:{loc:'en-US',desc:'Dynamic DCA dashboard for Bitcoin',loading:'Loading…',live:(s,f)=>`Live data · ${s}${f==='live'?' + alternative.me':f==='snap'?' · Fear & Greed unavailable: using saved values':' · Fear & Greed unavailable: the score is worked out without it'}`,snap:d=>`APIs unreachable · saved data from ${d}`,cached:d=>`APIs unreachable · last download: ${d}`,
     theme:'Theme',lUnit:'What you buy',lWallet:'Your Polygon address (optional)',
     walletNote:'Only used to read your WBTC balance from a public Polygon node: no keys are ever asked for and nothing is signed. It\'s only saved in this browser.',
     walletBad:'The address must start with 0x and be 42 characters long.',wLoading:'Reading your WBTC balance on Polygon…',wErr:'Couldn\'t read your balance on Polygon. Using the trade log.',
@@ -637,6 +646,9 @@ const I18N={
     sell:'Sell',buy:'Buy',hold:'Hold',
     aSell:p=>`Sell ${p}% of your {U} this week`,aBuy:(a,m)=>`Buy $${a} this week (×${m})`,aHold:'No buying or selling this week',
     price:p=>`BTC now at $${p}`,wk:(d,n)=>`Signal from the weekly close of ${d} · next one after the close of ${n}`,wkSnap:d=>`Signal from saved data of ${d}`,
+    priceOld:(p,d)=>`Last saved price: $${p} (${d})`,noData:'No data',aNoData:'No data for this week',retry:'Try again',
+    hNoData:d=>`Prices could not be downloaded. The last saved signal is from ${d} and is no longer valid for this week.`,
+    pend:(d,h)=>`Pending: you have until ${d} (${h}).`,pendP:p=>`The amount stays the same even if the price moves (${p} since the weekly close).`,
     bt:'Backtest',btFrom:'From',btMore:'more than fixed DCA with the same money',btLess:'less than fixed DCA with the same money',btSame:'the same as fixed DCA with the same money',btVals:(a,b)=>`${a} with your strategy vs ${b}.`,btAvg:(a,b)=>`Average buy price: ${a} with your strategy vs ${b} with the equivalent DCA.`,btEq:(inv,w,n)=>`Equivalent DCA: your ${inv} split equally, ${w} a week for ${n} weeks.`,btDyn:'Your strategy',btDca:'Fixed DCA',rInv:'Invested',rBtc:'BTC accumulated',rSold:'Cash reserve',rVal:'Value today',rRet:'Return',rAvg:'Average buy price',
     btNote:'Weekly simulation with the settings below. Sale proceeds are kept as a reserve and used to buy double when the score drops below the reserve threshold. Fixed DCA: the base amount every week. No fees. Value today = BTC × last weekly close + unused reserve. The main figure compares with a fixed DCA that invests your same money split equally every week; the "Fixed DCA" column uses the base amount as a reference.',
     lReuse:'Use reserve below score',lEur:'Show euro equivalent',
@@ -671,7 +683,10 @@ const fmt=(v,d=0)=>v.toLocaleString(T().loc,{maximumFractionDigits:d,minimumFrac
 const usd=(v,d=0)=>LANG==='es'?`${fmt(v,d)} $`:(v<0?'−$'+fmt(-v,d):'$'+fmt(v,d));
 const pct=v=>{const r=Math.round(v)||0;return (r>0?'+':'')+fmt(r)+(LANG==='es'?' %':'%')}; // sin «-0 %»
 const fdate=(iso,add=0)=>new Date(Date.parse(iso)+add*864e5).toLocaleDateString(T().loc,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-let SRC='loading',LIVE={src:'',fng:'live'};
+// Fecha y hora de un instante (ms) en la zona horaria del usuario
+const fwhen=ms=>new Date(ms).toLocaleString(T().loc,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+// SRC: loading | live | cache (última descarga guardada en este navegador) | snap (instantánea integrada)
+let SRC='loading',LIVE={src:'',fng:'live',at:0};
 function applyLang(){
   const t=T();document.documentElement.lang=LANG;
   document.querySelector('meta[name="description"]').content=t.desc;
@@ -680,7 +695,7 @@ function applyLang(){
   document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
   $('icsBtn').href=LANG==='es'?'/recordatorio.ics':'/reminder.ics';
   if($('help').open)openHelp(null);
-  $('src').textContent=SRC==='live'?t.live(LIVE.src,LIVE.fng):SRC==='snap'?t.snap(SNAP_END):t.loading;
+  $('src').textContent=SRC==='live'?t.live(LIVE.src,LIVE.fng):SRC==='cache'?t.cached(fwhen(LIVE.at)):SRC==='snap'?t.snap(SNAP_END):t.loading;
   render();
 }
 $('langSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('lang',LANG)}catch(_){}applyLang()});
@@ -860,7 +875,29 @@ function ledgerStats(){
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const addDays=(iso,n)=>new Date(Date.parse(iso)+n*864e5).toISOString().slice(0,10);
 // Semana a la que pertenece una operación: la que va del lunes al domingo tras el cierre semanal t
-const inWeek=(d,t)=>SRC==='live'?(d>t&&d<=addDays(t,7)):(d>=t&&d<addDays(t,7));
+// (la instantánea integrada fecha cada semana en el lunes, no en el domingo del cierre)
+const inWeek=(d,t)=>SRC!=='snap'?(d>t&&d<=addDays(t,7)):(d>=t&&d<addDays(t,7));
+// ¿La señal del cierre t es la de la semana en curso? Las semanas cambian el lunes a las 00:00 UTC
+const isFresh=(t,now=Date.now())=>inWeek(new Date(now).toISOString().slice(0,10),t);
+// Instante (ms) en que deja de valer la señal del cierre t: el siguiente cierre semanal
+const weekEnd=t=>Date.parse(t)+(SRC!=='snap'?8:7)*864e5;
+// Fecha con la que se apunta la operación de la semana del cierre t. Es la local, salvo cuando el día local y el
+// UTC caen en semanas distintas (en España, el lunes de 0:00 a 1:00): entonces, el día más cercano de esa semana
+function opDate(t,local=today(),now=Date.now()){
+  if(!isFresh(t,now)||inWeek(local,t))return local;
+  const last=new Date(weekEnd(t)-1).toISOString().slice(0,10);
+  return local>last?last:addDays(last,-6);
+}
+// Última descarga buena, para usarla si fallan las APIs. at: momento de la descarga (ms)
+function saveLast(L,at=Date.now()){try{localStorage.setItem('last',JSON.stringify({...L,at}))}catch(e){}}
+function readLast(){
+  try{
+    const C=JSON.parse(localStorage.getItem('last')),num=v=>typeof v==='number'&&isFinite(v);
+    const ok=C&&num(C.at)&&C.now>0&&Array.isArray(C.rows)&&C.rows.length>=10&&
+      C.rows.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.t)&&[r.p,r.w200,r.rsi,r.dd].every(num)&&(r.fng===null||num(r.fng)));
+    return ok?C:null;
+  }catch(e){return null}
+}
 function decide(sc,c){
   if(sc==null)return {kind:'none'};
   if(sc>=c.sellAt)return {kind:'sell'};
@@ -996,16 +1033,20 @@ function render(){
   try{localStorage.setItem('cfg',JSON.stringify(changed))}catch(e){}
   $('resetBtn').disabled=!Object.keys(changed).length;
   const r=ROWS.at(-1),sc=score(r,c),p=parts(r);
-  const band=Math.min(4,Math.floor(sc/20)),mult=c['m'+band],sell=sc>=c.sellAt;
-  $('score').innerHTML=`${fmt(sc)}<small>/100</small>`;
-  $('mark').style.left=sc+'%';
+  const band=Math.min(4,Math.floor(sc/20)),mult=c['m'+band],sell=sc>=c.sellAt,fresh=isFresh(r.t);
+  $('score').innerHTML=`${fresh?fmt(sc):'–'}<small>/100</small>`;
+  $('mark').style.left=sc+'%';$('mark').hidden=!fresh;
   const pill=$('pill'),t=T(),ev=EURX&&showEur();
   let hint='';const LS=ledgerStats();CUR={kind:'hold',t:r.t};
   // Lo apuntado esta semana se descuenta para calcular el objetivo con la reserva y el BTC de antes: si no,
   // al apuntar una parte el objetivo cambiaría (la reserva usada o el BTC vendido ya no estarían)
   const wk=LEDGER.filter(o=>inWeek(o.d,r.t));
   const wkRes=wk.filter(o=>o.type==='buy').reduce((a,o)=>a+o.res,0),wkSold=wk.filter(o=>o.type==='sell').reduce((a,o)=>a+o.btc,0);
-  if(sell){
+  if(!fresh){ // datos de otra semana: no se propone ninguna operación
+    pill.textContent=t.noData;pill.style.background='var(--hold)';
+    $('action').textContent=t.aNoData;hint=t.hNoData(fdate(r.t));CUR={kind:'none',t:r.t};
+  }
+  else if(sell){
     pill.textContent=t.sell;pill.style.background='var(--sell)';
     const q=(held(LS)+wkSold)*c.sellPct/100;
     $('action').textContent=q>0?t.aSellBtc(fmt(q,6),usd(q*NOW,2)):t.aSell(fmt(c.sellPct));hint=t.hSell;
@@ -1023,7 +1064,8 @@ function render(){
   const amt=CUR.kind==='buy'||CUR.kind==='sell'?CUR.usd:0;
   $('eur').hidden=!(ev&&amt>0);if(ev&&amt>0)$('eur').textContent=t.eurA(fmt(amt/EURX,2),fmt(EURX,4));
   renderDone();renderPf(c,LS);
-  $('price').innerHTML=`${t.price(fmt(NOW))}${ev?' '+t.eurP(fmt(NOW/EURX)):''}<br>${SRC==='live'?t.wk(fdate(r.t),fdate(r.t,7)):t.wkSnap(fdate(r.t))}`;
+  const priceT=SRC==='live'?t.price(fmt(NOW)):t.priceOld(fmt(NOW),SRC==='cache'?fwhen(LIVE.at):fdate(r.t));
+  $('price').innerHTML=`${priceT}${ev?' '+t.eurP(fmt(NOW/EURX)):''}${fresh?'<br>'+(SRC!=='snap'?t.wk(fdate(r.t),fdate(r.t,7)):t.wkSnap(fdate(r.t))):''}`;
   const I=[[t.iF,r.fng==null?'–':fmt(r.fng),p.f,c.wF],[t.iD,'−'+fmt(r.dd)+(LANG==='es'?' %':'%'),p.d,c.wD],[t.iW,fmt(r.w200,2)+'×',p.w,c.wW],[t.iR,fmt(r.rsi),p.r,c.wR]];
   $('inds').innerHTML=I.map(([n,v,s,w])=>`<div class="ind"><span class="n">${n} · ${t.weight} ${fmt(w)}</span><span class="v">${v}</span><div class="mini"><b style="width:${s??0}%"></b></div><span class="n">${t.adds} ${s==null?'–':fmt(s)} / 100</span></div>`).join('');
   draw(ROWS.slice(-104).map(x=>score(x,c)),c);
@@ -1031,10 +1073,21 @@ function render(){
 }
 function renderDone(){
   const t=T(),el=$('done');
+  $('pend').hidden=true;
+  if(CUR&&CUR.kind==='none'){FORM=false;el.innerHTML=`<button type="button" class="btn pri" data-retry>${t.retry}</button>`;return}
   if(!CUR||(CUR.kind!=='buy'&&CUR.kind!=='sell')){el.innerHTML='';return}
   const mine=LEDGER.filter(o=>o.type===CUR.kind&&inWeek(o.d,CUR.t)),buy=CUR.kind==='buy';
   const P=weekProgress(CUR,mine,NOW);REM=P.rem;
   const last=mine.at(-1);
+  // Mientras quede algo por hacer: hasta cuándo vale la señal y cuánto se ha movido el precio desde el cierre
+  if(!mine.length||P.partial){
+    const end=new Date(weekEnd(CUR.t)),d=end.toLocaleDateString(t.loc,{weekday:'long',day:'numeric',month:'long'});
+    $('pend').textContent=t.pend(LANG==='es'?d.replace(',',''):d,end.toLocaleTimeString(t.loc,{hour:'numeric',minute:'2-digit'}))+
+      (SRC==='live'?' '+t.pendP(pct((NOW/ROWS.at(-1).p-1)*100)):'');
+    $('pend').hidden=false;
+  }
+  // Si se redibuja con el formulario abierto (al llegar datos, al girar el móvil…), se conserva lo escrito
+  const old=$('doneForm')&&{u:$('dUsd').value,b:$('dBtc').value,f:document.activeElement&&document.activeElement.id};
   if(last&&UNDO_ASK===last.id){
     // Deshacer pide confirmación: el primer toque solo pregunta; borrar exige «Sí, borrar». Se borra la última operación de la semana
     el.innerHTML=`<span>${t.undoQ(usd(last.usd,2))}</span><button type="button" class="btn danger" data-undo-yes="${last.id}">${t.undoYes}</button><button type="button" class="btn" data-undo-no>${t.cancel}</button>`;
@@ -1043,6 +1096,7 @@ function renderDone(){
       <label>${buy?t.fUsdBuy:t.fUsdSell}<input type="number" id="dUsd" step="any" min="0" required value="${REM.usd.toFixed(2)}"></label>
       <label>${buy?t.fBtcBuy:t.fBtcSell}<input type="number" id="dBtc" step="any" min="0" required value="${REM.btc.toFixed(8)}"></label>
       <button type="submit" class="btn pri">${t.save}</button><button type="button" class="btn" data-cancel>${t.cancel}</button></form>`;
+    if(old){$('dUsd').value=old.u;$('dBtc').value=old.b;if(old.f==='dUsd'||old.f==='dBtc')$(old.f).focus()}
   }else if(!mine.length)el.innerHTML=`<button type="button" class="btn pri" data-mark>${t.markDone}</button>`;
   else{
     const undo=`<button type="button" class="lnk" data-undo-ask="${last.id}">${t.undo}</button>`;
@@ -1054,7 +1108,8 @@ function renderDone(){
 }
 $('done').addEventListener('click',e=>{
   if(e.target.closest('[data-mark]')){FORM=true;renderDone();$('dUsd').focus()}
-  else if(e.target.closest('[data-cancel]')){FORM=false;renderDone()}
+  else if(e.target.closest('[data-retry]')){const b=e.target.closest('[data-retry]');b.disabled=true;b.textContent=T().loading;loadData()}
+  else if(e.target.closest('[data-cancel]')){FORM=false;renderDone();refreshIfOld()}
   else if(e.target.closest('[data-undo-ask]')){UNDO_ASK=e.target.closest('[data-undo-ask]').dataset.undoAsk;renderDone();$('done').querySelector('[data-undo-no]').focus()}
   else if(e.target.closest('[data-undo-no]')){UNDO_ASK=null;renderDone()}
   else{const u=e.target.closest('[data-undo-yes]');if(u){UNDO_ASK=null;LEDGER=LEDGER.filter(o=>o.id!==u.dataset.undoYes);saveLedger()}}
@@ -1062,8 +1117,8 @@ $('done').addEventListener('click',e=>{
 $('done').addEventListener('submit',e=>{
   e.preventDefault();const u=+$('dUsd').value,b=+$('dBtc').value;if(!(u>0&&b>0))return;
   if(CUR.kind==='sell'&&b>ledgerStats().btc+1e-9){$('dBtc').setCustomValidity(T().tooMuch(fmt(ledgerStats().btc,8)));$('dBtc').reportValidity();$('dBtc').oninput=()=>$('dBtc').setCustomValidity('');return}
-  LEDGER.push({id:newId(),d:today(),type:CUR.kind,usd:u,btc:b,res:CUR.kind==='buy'?Math.min(REM.res,u):0});
-  FORM=false;saveLedger();
+  LEDGER.push({id:newId(),d:opDate(CUR.t),type:CUR.kind,usd:u,btc:b,res:CUR.kind==='buy'?Math.min(REM.res,u):0});
+  FORM=false;saveLedger();refreshIfOld();
 });
 function renderWallet(LS){
   const t=T(),m=$('walletMsg'),st=WALLET.status;
@@ -1183,15 +1238,33 @@ for(const k of IDS)$(k).addEventListener('input',()=>{clearTimeout(resetTimer);$
 addEventListener('resize',render);
 let savedTheme=null;try{savedTheme=localStorage.getItem('theme')}catch(e){}
 applyTheme(savedTheme);applyLang();
-(async()=>{
-  fx().then(r=>{if(r>0){EURX=r;render()}});
-  try{const L=await live();ROWS=L.rows;NOW=L.now;SRC='live';LIVE={src:L.src,fng:L.fng};
-    // Backtest: la instantánea cubre desde 2018 y los datos en directo, las semanas recientes
-    HIST=[...SNAP.filter(r=>r.t<ROWS[0].t),...ROWS]}
-  catch(e){ROWS=SNAP;HIST=SNAP;NOW=SNAP.at(-1).p;SRC='snap'}
+// Carga los datos: en directo; si fallan, la última descarga guardada; y si no hay, la instantánea integrada
+let LOADING=false,LOADED=0;
+async function loadData(){
+  if(LOADING)return;LOADING=true;
+  try{
+    fx().then(r=>{if(r>0){EURX=r;render()}});
+    let L=null;
+    try{L=await live();SRC='live';LIVE={src:L.src,fng:L.fng,at:Date.now()};saveLast(L)}
+    catch(e){L=readLast();if(L){SRC='cache';LIVE={src:L.src,fng:L.fng,at:L.at}}}
+    if(L){ROWS=L.rows;NOW=L.now;
+      // Backtest: la instantánea cubre desde 2018 y los datos en directo, las semanas recientes
+      HIST=[...SNAP.filter(r=>r.t<ROWS[0].t),...ROWS]}
+    else{ROWS=SNAP;HIST=SNAP;NOW=SNAP.at(-1).p;SRC='snap'}
+    LOADED=Date.now();
+  }finally{LOADING=false}
   applyLang();
   loadWallet();
-})();
+}
+// En el móvil la app puede seguir abierta de un día para otro: al volver a ella se actualizan los datos si tienen
+// más de 10 minutos, son de otra semana o no son en directo. Con el formulario abierto se espera a que se cierre
+function refreshIfOld(){
+  if(!ROWS||FORM||document.visibilityState!=='visible')return;
+  if(SRC!=='live'||!isFresh(ROWS.at(-1).t)||Date.now()-LOADED>6e5)loadData();
+}
+document.addEventListener('visibilitychange',refreshIfOld);
+addEventListener('online',refreshIfOld);
+loadData();
 </script>
 </body>
 </html>

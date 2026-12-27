@@ -5,10 +5,11 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:satscope-semanal-es@satscope-seven.vercel.app
-DTSTAMP:20261109T120000Z
+DTSTAMP:20261227T120000Z
+SEQUENCE:1
 DTSTART:20261116T090000
 DURATION:PT15M
-RRULE:FREQ=WEEKLY;BYDAY=MO
+RRULE:FREQ=WEEKLY;BYDAY=MO,TH
 SUMMARY:Revisar SatScope
 DESCRIPTION:Acción de la semana en SatScope: https://satscope-seven.vercel
  .app/ (la señal sale tras el cierre semanal del domingo).

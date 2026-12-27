@@ -51,7 +51,7 @@ test('Los recordatorios de calendario son iCalendar válidos', () => {
     assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.trimEnd().endsWith('END:VCALENDAR'), `${f}: estructura`);
     assert.ok(!/[^\r]\n/.test(ics), `${f}: las líneas deben terminar en CRLF`);
     for (const l of ics.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, `${f}: línea de más de 75 bytes: ${l}`);
-    assert.match(ics, /RRULE:FREQ=WEEKLY;BYDAY=MO/);
+    assert.match(ics, /RRULE:FREQ=WEEKLY;BYDAY=MO,TH\r\n/);
     assert.ok(vercel.headers.some(h => h.source.includes('.ics') && h.headers.some(x => /text\/calendar/.test(x.value))), 'tipo text/calendar');
   }
 });

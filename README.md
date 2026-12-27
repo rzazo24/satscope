@@ -40,7 +40,8 @@ Pesos, multiplicadores, aportación y umbral de venta se pueden cambiar en «Aju
 - **En directo:** velas diarias BTCUSDT de [Binance](https://www.binance.com) (3 llamadas de 1000 días) y el índice Fear & Greed de [alternative.me](https://alternative.me/crypto/fear-and-greed-index/). Las llamadas las hace tu navegador.
 - **Respaldo de precios:** si Binance falla, las velas diarias se piden a [Bitstamp](https://www.bitstamp.net). En las últimas 104 semanas la puntuación con una u otra fuente difiere menos de 0,2 puntos.
 - **Respaldo de Fear & Greed:** si alternative.me falla, se usan los valores semanales de la instantánea; si no cubren la semana, la puntuación se calcula sin ese indicador y la app lo avisa.
-- **Instantánea integrada:** si no hay ninguna fuente de precios, se usa una instantánea semanal (precios de Bitstamp, desde febrero de 2018 hasta el 9 de noviembre de 2026).
+- **Sin conexión:** si no hay ninguna fuente de precios, se usa la última descarga, guardada en el navegador. Si los datos no son de la semana en curso, la app no propone ninguna operación.
+- **Instantánea integrada:** si tampoco hay una descarga guardada, se usa una instantánea semanal (precios de Bitstamp, desde febrero de 2018 hasta el 9 de noviembre de 2026).
 - Cada llamada tiene un límite de 10 segundos, para que una API colgada no bloquee la app.
 
 ## Otras funciones
@@ -52,7 +53,7 @@ Pesos, multiplicadores, aportación y umbral de venta se pueden cambiar en «Aju
 - **Backtest** desde el año que elijas: tu estrategia frente a un DCA fijo. El dato principal compara con un DCA fijo que invierte el mismo dinero repartido a partes iguales cada semana, para medir solo si la estrategia compra mejor; el DCA con la aportación base queda como referencia.
 - Tema claro, oscuro o automático.
 - Equivalencia en euros de la acción y del precio (opcional). La estrategia y el registro van en dólares, porque las compras se hacen con stablecoins en dólares (USDT o USDC) en Polygon.
-- Recordatorio semanal para tu calendario (.ics), cada lunes a las 9:00.
+- Recordatorio semanal para tu calendario (.ics), cada lunes y cada jueves a las 9:00.
 - Fuentes servidas desde el propio sitio: no se contacta con Google y la app funciona del todo sin conexión.
 - Instalable como app (PWA): funciona sin conexión y avisa cuando hay una versión nueva.
 - Analítica de visitas con [Vercel Web Analytics](https://vercel.com/docs/analytics): sin cookies y sin datos personales.
